@@ -39,8 +39,20 @@ enum LintCommand {
     do {
       let settings = try Settings.load(root: root, file: settingsFile)
       let paths = RepositoryFiles.select(try GitFiles.paths(in: root, environment: environment), skip: settings.skip)
-      let findings = Rules.check(try RepositoryFiles.load(root: root, paths: paths), settings)
-      return Outcome(status: findings.isEmpty ? 0 : 1, output: Report.render(findings), errors: "")
+      let files = try RepositoryFiles.load(root: root, paths: paths)
+      var findings = Rules.check(files, settings)
+      var notes: [String] = []
+      if files.contains(where: { ProjectCheck.isProjectFile($0.path) }) {
+        let xcode = settings.xcodebuild ? Xcodebuild.find(root: root, environment: environment) : nil
+        if settings.xcodebuild && xcode == nil {
+          notes.append("xcodebuild was not found; the checks that ask Xcode were left out")
+        }
+        let project = ProjectCheck(root: root, files: files, xcode: xcode).run()
+        findings += project.findings
+        notes += project.notes
+      }
+      let errors = notes.map { "XCodeLint: \($0)\n" }.joined()
+      return Outcome(status: findings.isEmpty ? 0 : 1, output: Report.render(findings), errors: errors)
     } catch {
       return Outcome(status: 2, output: "", errors: "XCodeLint: \(error)\n")
     }

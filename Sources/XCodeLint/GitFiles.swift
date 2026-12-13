@@ -16,34 +16,16 @@ enum GitFiles {
   }
 
   static func run(_ arguments: [String], in directory: URL, environment: [String: String]? = nil) throws -> [UInt8] {
-    let errorURL = FileManager.default.temporaryDirectory.appending(path: "XCodeLint-\(UUID().uuidString).err")
-    guard FileManager.default.createFile(atPath: errorURL.path(percentEncoded: false), contents: nil) else {
-      throw Failure(description: "git: cannot create a file for its messages")
-    }
-    defer { try? FileManager.default.removeItem(at: errorURL) }
-    let errorHandle = try FileHandle(forWritingTo: errorURL)
-    let output = Pipe()
-    let process = Process()
-    process.executableURL = URL(filePath: "/usr/bin/env")
-    process.arguments = ["git"] + arguments
-    process.currentDirectoryURL = directory
-    process.environment = environment
-    process.standardInput = FileHandle.nullDevice
-    process.standardOutput = output
-    process.standardError = errorHandle
+    let ran: Subprocess.Output
     do {
-      try process.run()
+      ran = try Subprocess.run("/usr/bin/env", ["git"] + arguments, in: directory, environment: environment)
     } catch {
       throw Failure(description: "git: cannot run: \(error)")
     }
-    let data = try output.fileHandleForReading.readToEnd() ?? Data()
-    process.waitUntilExit()
-    try errorHandle.close()
-    guard process.terminationStatus == 0 else {
-      let message = (try? String(contentsOf: errorURL, encoding: .utf8)) ?? ""
+    guard ran.status == 0 else {
       throw Failure(
-        description: "git \(arguments[0]) failed: \(message.trimmingCharacters(in: .whitespacesAndNewlines))")
+        description: "git \(arguments[0]) failed: \(ran.errors.trimmingCharacters(in: .whitespacesAndNewlines))")
     }
-    return [UInt8](data)
+    return ran.output
   }
 }

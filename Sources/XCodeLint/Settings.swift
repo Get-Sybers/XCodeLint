@@ -29,6 +29,7 @@ struct Settings: Sendable, Equatable {
   var skip: [String] = []
   var docs: [String] = ["README.md"]
   var sources: [String] = ["Sources/"]
+  var xcodebuild = true
 
   // A file that --settings names is a path from the root, and must be there.
   static func load(root: URL, file: String? = nil) throws -> Settings {
@@ -54,7 +55,7 @@ struct Settings: Sendable, Equatable {
 
 extension Settings: Decodable {
   private enum Key: String, CodingKey, CaseIterable {
-    case required, licence, skip, docs, sources
+    case required, licence, skip, docs, sources, xcodebuild
   }
 
   private struct AnyKey: CodingKey {
@@ -85,5 +86,6 @@ extension Settings: Decodable {
     skip = try container.decodeIfPresent([String].self, forKey: .skip) ?? defaults.skip
     docs = try container.decodeIfPresent([String].self, forKey: .docs) ?? defaults.docs
     sources = try container.decodeIfPresent([String].self, forKey: .sources) ?? defaults.sources
+    xcodebuild = try container.decodeIfPresent(Bool.self, forKey: .xcodebuild) ?? defaults.xcodebuild
   }
 }

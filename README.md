@@ -19,8 +19,36 @@ found, 1 when something is, and 2 when it cannot run.
 | Prefixed names | a Swift function is named `get` and a capital |
 | Property lists | a `.plist` or `.entitlements` file is not a well-formed property list |
 | Type files | a Swift source holds a second top-level type, is not named for its type, or holds extensions under a name other than `Type+Concern.swift` |
+| Placeholders | a code file still holds a template's placeholder, the token Xcode draws for a name to fill in |
+| Asset catalogues | a file in an `.xcassets` sits outside any asset set, or an Icon Composer `.icon` sits inside a catalogue |
 
 A folder named `testdata` holds fixtures, and no rule reads it.
+
+## Xcode projects
+
+For each Xcode project, scheme and test plan among the files, XCodeLint asks the command-line tools of the selected
+Xcode, through `xcrun`: `xcodebuild -list` whether the project can be read and what targets it has,
+`xcodebuild -showBuildSettings` the build settings of each target, and `swift package dump-package` the products of
+each local package. A project in Xcode 27's format, `project.xcproj`, is also read for the files each target builds:
+the files of each synchronized folder, less its exceptions, with an opaque folder or a bundle such as an asset
+catalogue as one item, and the files named with a target and a build phase.
+
+| Finding | Means |
+| --- | --- |
+| Xcode cannot read the project | `xcodebuild -list` failed, with the reason Xcode gives; the rest of the project is still read |
+| names a path, which is not there | a file, folder or local package the project names is missing, or a local package has no `Package.swift` |
+| links a package product that none of its packages has | a target links a product no local package declares, in a project without remote packages |
+| compiles another file of this name | two source files of a target share a name, as two `World.swift` in different folders |
+| copies another file to this name | two files land on the same name in the product's resources |
+| copies this document or script into its product | a Markdown file or a script is a resource of a target that is not a test bundle |
+| copies its own Info.plist into its product | the file of `INFOPLIST_FILE` is also a resource of the target |
+| names the Info.plist, which is not there | the file of `INFOPLIST_FILE` is missing |
+| names the app icon, and none of its files is it | the target has no `<name>.icon` and no asset catalogue with `<name>.appiconset` for `ASSETCATALOG_COMPILER_APPICON_NAME` |
+| builds from a folder that holds this package | a `Package.swift` is among a target's files, so the package's sources build into the target |
+| names the test plan, the container or the target, which is not there | a scheme or test plan names a file, a project or a target that is missing |
+
+A project in the older format, `project.pbxproj`, is read through `xcodebuild` alone: its Info.plist and app icon
+are looked for among all the files. Where `xcodebuild` is not found, XCodeLint says so and leaves out what needs it.
 
 ## Settings
 
@@ -34,6 +62,7 @@ path from the root that must exist. Every key may be left out.
 | `skip` | the paths that no rule reads, as prefixes | none |
 | `docs` | the docs: a file, or a folder ending in `/` whose Markdown files directly inside it are docs | `README.md` |
 | `sources` | the folders whose Swift files hold one type each, as prefixes | `Sources/` |
+| `xcodebuild` | whether to ask Xcode's command-line tools about the projects | `true` |
 
 In `skip` and `sources`, a path component that is `*` stands for any one component, as in `Packages/*/Sources/`. An
 unknown key, or a value of the wrong kind, stops the lint with exit status 2.
@@ -60,7 +89,7 @@ As a [pre-commit](https://pre-commit.com) hook:
 
 ```yaml
 - repo: https://github.com/Get-Sybers/XCodeLint
-  rev: v0.2.0
+  rev: v0.3.0
   hooks:
     - id: xcodelint
       args: [--settings, Configuration/xcodelint.json]

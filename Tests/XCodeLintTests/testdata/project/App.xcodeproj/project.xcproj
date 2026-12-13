@@ -1,0 +1,84 @@
+{
+  "default-configuration": "Release",
+  "configurations": [
+    "Debug",
+    "Release",
+  ],
+  "localizations": {
+    "development": "en",
+    "supported": [
+      "Base",
+    ],
+  },
+  "packages": [
+    { "kind": "local", "path": "Core" },
+    { "kind": "local", "path": "Engine" },
+  ],
+  "files": [
+    { "path": "Notes.md", "target-membership": [ "App/resources" ] },
+    { "path": "Gone.txt" },
+    { "kind": "folder", "path": "App", "target-membership": [ "App" ] },
+    { "kind": "folder", "path": "AppTests", "target-membership": [ "AppTests" ] },
+    {
+      "kind": "group",
+      "name": "Products",
+      "children": [
+        { "path": "<PRODUCTS>/App.app", "id": "F00000000000000000000001", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/AppTests.xctest", "id": "F00000000000000000000002", "type": "wrapper.cfbundle", "index": false },
+      ],
+    },
+  ],
+  "targets": [
+    {
+      "name": "App",
+      "id": "A00000000000000000000001",
+      "product": "Products/App.app",
+      "product-type": "application",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "Engine",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "App/Info.plist",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_VERSION": "6.0",
+      },
+    }, {
+      "name": "AppTests",
+      "id": "A00000000000000000000002",
+      "product": "Products/AppTests.xctest",
+      "product-type": "bundle.unit-test",
+      "test-host-target": "App",
+      "dependencies": [
+        "App",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.example.app.tests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_VERSION": "6.0",
+      },
+    },
+  ],
+  "build-settings": {
+    "MACOSX_DEPLOYMENT_TARGET": "15.0",
+    "SDKROOT": "macosx",
+  },
+  "last-upgrade": "27.2",
+  "last-swift-update": "27.2",
+}

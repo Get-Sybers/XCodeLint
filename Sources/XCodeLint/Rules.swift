@@ -11,6 +11,8 @@ enum Rules {
     findings += siblingPaths(sorted)
     findings += prefixedNames(sorted)
     findings += propertyLists(sorted)
+    findings += placeholders(sorted)
+    findings += assetCatalogues(sorted)
     findings += typeFiles(sorted, sources: settings.sources)
     return findings
   }

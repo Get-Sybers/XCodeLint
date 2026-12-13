@@ -1,0 +1,3 @@
+module <#ModuleName#> {
+  header "<#Header#>.h"
+}
