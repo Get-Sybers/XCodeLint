@@ -1,0 +1,6 @@
+{
+  "required": ["LICENSE", "README.md", "CHANGELOG.md", ".gitignore"],
+  "licence": { "file": "LICENSE", "name": "MIT", "declared-in": "README.md" },
+  "docs": ["README.md"],
+  "sources": ["Sources/"]
+}

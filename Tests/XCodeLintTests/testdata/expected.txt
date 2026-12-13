@@ -1,0 +1,40 @@
+Sources/Copy/Resources/twin_b.txt: identical to Sources/Copy/Resources/twin_a.txt
+internal/twin/two.txt: identical to internal/twin/one.txt
+lib/same_b.txt: identical to lib/same_a.txt
+AGENTS.md: missing
+.gitignore: missing
+Package.resolved: missing
+LICENSE: not the MIT licence that README.md declares
+README.md: no 'Licence: MIT' line
+CHANGELOG.md: no ## [Unreleased] section
+lib/Marker.swift:1: tracking marker; record changes in CHANGELOG.md
+lib/config.yaml:1: tracking marker; record changes in CHANGELOG.md
+lib/design/nested.sh:1: tracking marker; record changes in CHANGELOG.md
+lib/mytestdata/nested.sh:1: tracking marker; record changes in CHANGELOG.md
+lib/script.sh:2: tracking marker; record changes in CHANGELOG.md
+README.md:17: tracking marker; record changes in CHANGELOG.md
+README.md:3: plan or status wording; docs state fact
+README.md:4: plan or status wording; docs state fact
+README.md:5: plan or status wording; docs state fact
+README.md:6: plan or status wording; docs state fact
+README.md:7: plan or status wording; docs state fact
+README.md:8: plan or status wording; docs state fact
+README.md:9: plan or status wording; docs state fact
+README.md:10: plan or status wording; docs state fact
+README.md:11: plan or status wording; docs state fact
+README.md:12: plan or status wording; docs state fact
+README.md:13: plan or status wording; docs state fact
+README.md:14: plan or status wording; docs state fact
+README.md:15: plan or status wording; docs state fact
+README.md:16: plan or status wording; docs state fact
+docs/notes.md:3: plan or status wording; docs state fact
+lib/Long.swift:6: comment block longer than three lines
+lib/Long.swift:23: comment block longer than three lines
+lib/config.yaml:4: comment block longer than three lines
+lib/script.sh:5: comment block longer than three lines
+lib/Package.swift:4: sibling path dependency in a committed manifest
+lib/Getter.swift:1: get-prefixed function; name the verb of the work
+lib/broken.plist: not a well-formed property list
+Sources/Pair/Pair.swift:5: a second top-level type; one type a file
+Sources/Pair/Parts.swift:1: a file of extensions is named Type+Concern.swift
+XCodeLint: 39 failure(s)

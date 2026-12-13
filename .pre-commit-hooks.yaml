@@ -1,0 +1,7 @@
+- id: xcodelint
+  name: XCodeLint
+  description: Lints the files of the repository against its .xcodelint.json.
+  entry: XCodeLint
+  language: swift
+  pass_filenames: false
+  always_run: true

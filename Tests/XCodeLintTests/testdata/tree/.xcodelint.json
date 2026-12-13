@@ -1,0 +1,7 @@
+{
+  "required": ["LICENSE", "README.md", "CHANGELOG.md", "AGENTS.md", ".gitignore", "Package.resolved"],
+  "licence": { "file": "LICENSE", "name": "MIT", "declared-in": "README.md" },
+  "skip": ["design/", "epoch/", "samples/", "Kept.app/", "docs/Research/"],
+  "docs": ["README.md", "AGENTS.md", "docs/"],
+  "sources": ["Sources/", "Packages/*/Sources/"]
+}
