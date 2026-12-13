@@ -1,5 +1,6 @@
 .build/
+DerivedData/
+*.xcresult
+xcuserdata/
 .swiftpm/
 .DS_Store
-DerivedData/
-xcuserdata/
