@@ -5,6 +5,11 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+### Added
+
+- `--settings <file>` reads the settings from a file other than `.xcodelint.json`, given as a path from the repository root.
+
 ## [0.1.0] - 2026-12-13
 ### Added
 

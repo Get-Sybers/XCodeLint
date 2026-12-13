@@ -24,7 +24,8 @@ A folder named `testdata` holds fixtures, and no rule reads it.
 
 ## Settings
 
-A repository describes itself in `.xcodelint.json` at its root. Every key may be left out.
+A repository describes itself in `.xcodelint.json` at its root, or in the file that `--settings <file>` names, a
+path from the root that must exist. Every key may be left out.
 
 | Key | Holds | Default |
 | --- | --- | --- |
@@ -52,17 +53,20 @@ unknown key, or a value of the wrong kind, stops the lint with exit status 2.
 From a checkout of this repository:
 
 ```bash
-swift run --package-path <path-to-XCodeLint> XCodeLint <repository-root>
+swift run --package-path <path-to-XCodeLint> XCodeLint [--settings <file>] [repository-root]
 ```
 
 As a [pre-commit](https://pre-commit.com) hook:
 
 ```yaml
 - repo: https://github.com/Get-Sybers/XCodeLint
-  rev: v0.1.0
+  rev: v0.2.0
   hooks:
     - id: xcodelint
+      args: [--settings, Configuration/xcodelint.json]
 ```
+
+The root defaults to the current folder, and `args` may be left out when the settings are in `.xcodelint.json`.
 
 ## Licence
 

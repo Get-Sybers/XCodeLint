@@ -7,19 +7,28 @@ enum LintCommand {
     let errors: String
   }
 
-  static let usage = "usage: XCodeLint [repository-root]"
+  static let usage = "usage: XCodeLint [--settings <file>] [repository-root]"
 
   // Exit 0 for a clean tree, 1 for findings and 2 when the lint could not run.
   static func run(
     arguments: [String], currentDirectory: String, environment: [String: String]? = nil
   ) -> Outcome {
-    guard arguments.count <= 1 else {
-      return Outcome(status: 2, output: "", errors: usage + "\n")
-    }
-    if arguments.first == "-h" || arguments.first == "--help" {
+    if arguments == ["-h"] || arguments == ["--help"] {
       return Outcome(status: 0, output: usage + "\n", errors: "")
     }
-    let argument = arguments.first ?? "."
+    var rest = arguments[...]
+    var settingsFile: String?
+    if rest.first == "--settings" {
+      guard rest.count >= 2 else {
+        return Outcome(status: 2, output: "", errors: usage + "\n")
+      }
+      settingsFile = rest[rest.startIndex + 1]
+      rest = rest.dropFirst(2)
+    }
+    guard rest.count <= 1 else {
+      return Outcome(status: 2, output: "", errors: usage + "\n")
+    }
+    let argument = rest.first ?? "."
     let root = URL(
       filePath: argument.hasPrefix("/") ? argument : currentDirectory + "/" + argument,
       directoryHint: .isDirectory
@@ -28,7 +37,7 @@ enum LintCommand {
       return Outcome(status: 2, output: "", errors: "XCodeLint: \(argument): not a directory\n")
     }
     do {
-      let settings = try Settings.load(root: root)
+      let settings = try Settings.load(root: root, file: settingsFile)
       let paths = RepositoryFiles.select(try GitFiles.paths(in: root, environment: environment), skip: settings.skip)
       let findings = Rules.check(try RepositoryFiles.load(root: root, paths: paths), settings)
       return Outcome(status: findings.isEmpty ? 0 : 1, output: Report.render(findings), errors: "")

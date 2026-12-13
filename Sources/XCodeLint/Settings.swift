@@ -1,6 +1,7 @@
 import Foundation
 
-// What a repository says of itself in .xcodelint.json; without the file, the defaults below apply.
+// What a repository says of itself in .xcodelint.json, or in the file that --settings names; without either, the
+// defaults below apply.
 struct Settings: Sendable, Equatable {
   struct Licence: Sendable, Equatable, Decodable {
     let file: String
@@ -17,6 +18,10 @@ struct Settings: Sendable, Equatable {
     let description: String
   }
 
+  private struct UnknownKey: Error {
+    let key: String
+  }
+
   static let fileName = ".xcodelint.json"
 
   var required: [String] = []
@@ -25,21 +30,24 @@ struct Settings: Sendable, Equatable {
   var docs: [String] = ["README.md"]
   var sources: [String] = ["Sources/"]
 
-  static func load(root: URL) throws -> Settings {
-    let url = root.appending(path: fileName, directoryHint: .notDirectory)
+  // A file that --settings names is a path from the root, and must be there.
+  static func load(root: URL, file: String? = nil) throws -> Settings {
+    let name = file ?? fileName
+    let url = name.hasPrefix("/") ? URL(filePath: name) : root.appending(path: name, directoryHint: .notDirectory)
     guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else {
+      guard file == nil else { throw Invalid(description: "\(name): no such settings file") }
       return Settings()
     }
-    return try decode(Data(contentsOf: url))
+    return try decode(Data(contentsOf: url), name: name)
   }
 
-  static func decode(_ data: Data) throws -> Settings {
+  static func decode(_ data: Data, name: String = fileName) throws -> Settings {
     do {
       return try JSONDecoder().decode(Settings.self, from: data)
-    } catch let invalid as Invalid {
-      throw invalid
+    } catch let unknown as UnknownKey {
+      throw Invalid(description: "\(name): unknown key '\(unknown.key)'")
     } catch {
-      throw Invalid(description: "\(fileName): not a settings file: \(error.localizedDescription)")
+      throw Invalid(description: "\(name): not a settings file: \(error.localizedDescription)")
     }
   }
 }
@@ -68,7 +76,7 @@ extension Settings: Decodable {
       !known.contains($0)
     }
     if let key = unknown.sorted().first {
-      throw Invalid(description: "\(Self.fileName): unknown key '\(key)'")
+      throw UnknownKey(key: key)
     }
     let container = try decoder.container(keyedBy: Key.self)
     let defaults = Settings()

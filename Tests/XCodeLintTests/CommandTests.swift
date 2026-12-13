@@ -108,6 +108,50 @@ struct CommandTests {
     #expect(outcome.errors.hasPrefix("XCodeLint: .xcodelint.json: "))
   }
 
+  @Test func theSettingsMayComeFromAnotherFile() throws {
+    var files = Self.clean.filter { $0.key != ".xcodelint.json" && $0.key != "AGENTS.md" }
+    files["Configuration/xcodelint.json"] = Settings.sampleJSON
+    let root = try Self.repository(files)
+    defer { TemporaryDirectory.remove(root) }
+    let path = root.path(percentEncoded: false)
+    let named = LintCommand.run(
+      arguments: ["--settings", "Configuration/xcodelint.json", path], currentDirectory: "/",
+      environment: Self.environment)
+    #expect(
+      named == LintCommand.Outcome(status: 1, output: "AGENTS.md: missing\nXCodeLint: 1 failure(s)\n", errors: ""))
+    let unnamed = LintCommand.run(arguments: [path], currentDirectory: "/", environment: Self.environment)
+    #expect(unnamed == LintCommand.Outcome(status: 0, output: "", errors: ""))
+  }
+
+  @Test func aNamedSettingsFileThatIsMissingExitsWithTwo() throws {
+    let root = try Self.repository(Self.clean)
+    defer { TemporaryDirectory.remove(root) }
+    let outcome = LintCommand.run(
+      arguments: ["--settings", "nowhere.json", root.path(percentEncoded: false)], currentDirectory: "/",
+      environment: Self.environment)
+    #expect(
+      outcome
+        == LintCommand.Outcome(status: 2, output: "", errors: "XCodeLint: nowhere.json: no such settings file\n"))
+  }
+
+  @Test func aNamedSettingsFileIsNamedInItsError() throws {
+    let root = try Self.repository(Self.clean.merging(["Configuration/xcodelint.json": "{ \"skips\": [] }"]) { $1 })
+    defer { TemporaryDirectory.remove(root) }
+    let outcome = LintCommand.run(
+      arguments: ["--settings", "Configuration/xcodelint.json", root.path(percentEncoded: false)],
+      currentDirectory: "/", environment: Self.environment)
+    #expect(
+      outcome
+        == LintCommand.Outcome(
+          status: 2, output: "", errors: "XCodeLint: Configuration/xcodelint.json: unknown key 'skips'\n"))
+  }
+
+  @Test(arguments: [["--settings"], ["--settings", "a.json", "b", "c"], ["a", "--settings", "b.json"]])
+  func aMisplacedOrIncompleteOptionIsAUsageError(_ arguments: [String]) {
+    let outcome = LintCommand.run(arguments: arguments, currentDirectory: "/")
+    #expect(outcome == LintCommand.Outcome(status: 2, output: "", errors: LintCommand.usage + "\n"))
+  }
+
   @Test func moreThanOneArgumentIsAUsageError() {
     let outcome = LintCommand.run(arguments: ["a", "b"], currentDirectory: "/")
     #expect(outcome == LintCommand.Outcome(status: 2, output: "", errors: LintCommand.usage + "\n"))
