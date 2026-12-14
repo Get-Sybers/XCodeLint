@@ -13,11 +13,15 @@ struct FixtureTests {
     "no ## [Unreleased] section", "tracking marker; record changes in CHANGELOG.md",
     "plan or status wording; docs state fact", "comment block longer than three lines",
     "sibling path dependency in a committed manifest", "get-prefixed function; name the verb of the work",
-    "not a well-formed property list",
+    "not a well-formed property list", "links to missing.md, which is not there",
+    "names the path Sources/Gone/Gone.swift, which is not there", "sources names Gone.swift, which is not there",
   ]
 
+  // A link may name any file of the tree, whether a rule reads it or not.
   static func render(_ tree: URL, paths: [String]) throws -> [Finding] {
-    Rules.check(try RepositoryFiles.load(root: tree, paths: paths), try Fixture.settings())
+    let repository = RepositoryPaths(try Fixture.paths(under: tree))
+    return Rules.check(
+      try RepositoryFiles.load(root: tree, paths: paths), try Fixture.settings(), repository: repository)
   }
 
   static func select(_ paths: [String]) throws -> [String] {
@@ -64,12 +68,13 @@ struct FixtureTests {
     let selected = try Self.select(try Fixture.paths(under: tree))
     for path in [
       "lib/empty_a.txt", "lib/empty_b.txt", "lib/x.golden", "lib/y.golden", "CHANGELOG.md", "docs/External/notes.md",
+      "guide/two words.txt",
     ] {
       #expect(selected.contains(path))
     }
     let findings = try Self.render(tree, paths: selected).map(\.description)
     for path in [
-      "lib/empty_a.txt", "lib/empty_b.txt", "lib/y.golden", "docs/External/notes.md",
+      "lib/empty_a.txt", "lib/empty_b.txt", "lib/y.golden", "docs/External/notes.md", "guide/two words.txt",
     ] {
       #expect(!findings.contains { $0.hasPrefix(path) })
     }

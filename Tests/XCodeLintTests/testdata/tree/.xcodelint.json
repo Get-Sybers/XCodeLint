@@ -3,5 +3,7 @@
   "licence": { "file": "LICENSE", "name": "MIT", "declared-in": "README.md" },
   "skip": ["design/", "epoch/", "samples/", "Kept.app/", "docs/Research/"],
   "docs": ["README.md", "AGENTS.md", "docs/"],
-  "sources": ["Sources/", "Packages/*/Sources/"]
+  "sources": ["Sources/", "Packages/*/Sources/"],
+  "path-roots": ["Sources"],
+  "data-paths": [{ "files": "lib/paths.json", "keys": ["sources"], "root": "lib" }]
 }

@@ -1,6 +1,10 @@
 enum Rules {
-  static func check(_ files: [LintFile], _ settings: Settings = Settings()) -> [Finding] {
+  // Without the repository's paths, the files read are all there is.
+  static func check(
+    _ files: [LintFile], _ settings: Settings = Settings(), repository: RepositoryPaths? = nil
+  ) -> [Finding] {
     let sorted = byPath(files)
+    let paths = repository ?? RepositoryPaths(sorted.map(\.path))
     var findings = duplicates(sorted)
     findings += requiredFiles(sorted, required: settings.required)
     findings += licence(sorted, licence: settings.licence)
@@ -14,6 +18,9 @@ enum Rules {
     findings += placeholders(sorted)
     findings += assetCatalogues(sorted)
     findings += typeFiles(sorted, sources: settings.sources)
+    findings += links(sorted, repository: paths)
+    findings += codeSpanPaths(sorted, reading: settings.codeSpans, roots: settings.pathRoots, repository: paths)
+    findings += dataPaths(sorted, settings.dataPaths, repository: paths)
     return findings
   }
 

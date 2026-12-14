@@ -14,6 +14,13 @@ struct Settings: Sendable, Equatable {
     }
   }
 
+  // The JSON files a pattern matches, the keys whose strings are paths in them, and the folder those paths are from.
+  struct DataPaths: Sendable, Equatable {
+    let files: String
+    let keys: [String]
+    var root = ""
+  }
+
   struct Invalid: Error, Equatable, CustomStringConvertible {
     let description: String
   }
@@ -30,6 +37,10 @@ struct Settings: Sendable, Equatable {
   var docs: [String] = ["README.md"]
   var sources: [String] = ["Sources/"]
   var xcodebuild = true
+  // The Markdown files read for paths in code spans: when nil, every one but the changelog.
+  var codeSpans: [String]?
+  var pathRoots: [String] = []
+  var dataPaths: [DataPaths] = []
 
   // A file that --settings names is a path from the root, and must be there.
   static func load(root: URL, file: String? = nil) throws -> Settings {
@@ -56,6 +67,9 @@ struct Settings: Sendable, Equatable {
 extension Settings: Decodable {
   private enum Key: String, CodingKey, CaseIterable {
     case required, licence, skip, docs, sources, xcodebuild
+    case codeSpans = "code-spans"
+    case pathRoots = "path-roots"
+    case dataPaths = "data-paths"
   }
 
   private struct AnyKey: CodingKey {
@@ -71,14 +85,17 @@ extension Settings: Decodable {
     }
   }
 
-  init(from decoder: any Decoder) throws {
-    let known = Set(Key.allCases.map(\.rawValue))
+  fileprivate static func refuseUnknownKeys(in decoder: any Decoder, known: Set<String>) throws {
     let unknown = try decoder.container(keyedBy: AnyKey.self).allKeys.map(\.stringValue).filter {
       !known.contains($0)
     }
     if let key = unknown.sorted().first {
       throw UnknownKey(key: key)
     }
+  }
+
+  init(from decoder: any Decoder) throws {
+    try Self.refuseUnknownKeys(in: decoder, known: Set(Key.allCases.map(\.rawValue)))
     let container = try decoder.container(keyedBy: Key.self)
     let defaults = Settings()
     required = try container.decodeIfPresent([String].self, forKey: .required) ?? defaults.required
@@ -87,5 +104,22 @@ extension Settings: Decodable {
     docs = try container.decodeIfPresent([String].self, forKey: .docs) ?? defaults.docs
     sources = try container.decodeIfPresent([String].self, forKey: .sources) ?? defaults.sources
     xcodebuild = try container.decodeIfPresent(Bool.self, forKey: .xcodebuild) ?? defaults.xcodebuild
+    codeSpans = try container.decodeIfPresent([String].self, forKey: .codeSpans)
+    pathRoots = try container.decodeIfPresent([String].self, forKey: .pathRoots) ?? defaults.pathRoots
+    dataPaths = try container.decodeIfPresent([DataPaths].self, forKey: .dataPaths) ?? defaults.dataPaths
+  }
+}
+
+extension Settings.DataPaths: Decodable {
+  private enum Key: String, CodingKey, CaseIterable {
+    case files, keys, root
+  }
+
+  init(from decoder: any Decoder) throws {
+    try Settings.refuseUnknownKeys(in: decoder, known: Set(Key.allCases.map(\.rawValue)))
+    let container = try decoder.container(keyedBy: Key.self)
+    files = try container.decode(String.self, forKey: .files)
+    keys = try container.decode([String].self, forKey: .keys)
+    root = try container.decodeIfPresent(String.self, forKey: .root) ?? ""
   }
 }

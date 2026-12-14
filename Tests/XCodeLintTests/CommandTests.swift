@@ -146,6 +146,26 @@ struct CommandTests {
           status: 2, output: "", errors: "XCodeLint: Configuration/xcodelint.json: unknown key 'skips'\n"))
   }
 
+  // The paths of the repository are what git lists and the disk holds, skipped or not.
+  @Test func aLinkIsReadAgainstThePathsOfTheRepository() throws {
+    var files = Self.clean
+    files[".xcodelint.json"] = #"{ "required": ["LICENSE"], "skip": ["archive/"] }"#
+    files["README.md"] = "Licence: MIT.\n\n[Old](archive/old.md), [deleted](deleted.md), [kept](AGENTS.md)\n"
+    files["archive/old.md"] = "[Gone](gone.md)\n"
+    files["deleted.md"] = "Deleted.\n"
+    let root = try Self.repository(files)
+    defer { TemporaryDirectory.remove(root) }
+    _ = try GitFiles.run(["add", "deleted.md"], in: root, environment: Self.environment)
+    try FileManager.default.removeItem(at: root.appending(path: "deleted.md"))
+    let outcome = LintCommand.run(
+      arguments: [root.path(percentEncoded: false)], currentDirectory: "/", environment: Self.environment)
+    #expect(
+      outcome
+        == LintCommand.Outcome(
+          status: 1, output: "README.md:3: links to deleted.md, which is not there\nXCodeLint: 1 failure(s)\n",
+          errors: ""))
+  }
+
   @Test(arguments: [["--settings"], ["--settings", "a.json", "b", "c"], ["a", "--settings", "b.json"]])
   func aMisplacedOrIncompleteOptionIsAUsageError(_ arguments: [String]) {
     let outcome = LintCommand.run(arguments: arguments, currentDirectory: "/")

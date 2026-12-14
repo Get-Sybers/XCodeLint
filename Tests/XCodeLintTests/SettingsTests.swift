@@ -21,6 +21,51 @@ struct SettingsTests {
     #expect(settings.sources == ["Sources/"])
   }
 
+  @Test func thePathRulesReadEveryMarkdownFileAndNoDataByDefault() {
+    #expect(Settings().codeSpans == nil)
+    #expect(Settings().pathRoots.isEmpty)
+    #expect(Settings().dataPaths.isEmpty)
+  }
+
+  @Test func thePathKeysAreRead() throws {
+    let settings = try Settings.decode(
+      Data(
+        """
+        {
+          "code-spans": ["README.md", "docs/"],
+          "path-roots": ["App/Modules", "App/Modules/*"],
+          "data-paths": [
+            { "files": "App/Modules/*/Resources/round-data.json", "keys": ["sources"], "root": "App/Modules" },
+            { "files": "data.json", "keys": ["files", "paths"] }
+          ]
+        }
+        """.utf8))
+    #expect(settings.codeSpans == ["README.md", "docs/"])
+    #expect(settings.pathRoots == ["App/Modules", "App/Modules/*"])
+    #expect(
+      settings.dataPaths == [
+        Settings.DataPaths(files: "App/Modules/*/Resources/round-data.json", keys: ["sources"], root: "App/Modules"),
+        Settings.DataPaths(files: "data.json", keys: ["files", "paths"]),
+      ])
+  }
+
+  @Test func anUnknownKeyOfDataPathsIsRefused() {
+    #expect(throws: Settings.Invalid(description: ".xcodelint.json: unknown key 'roots'")) {
+      try Settings.decode(Data(#"{ "data-paths": [{ "files": "a.json", "keys": [], "roots": "" }] }"#.utf8))
+    }
+  }
+
+  @Test(arguments: [
+    #"{ "data-paths": [{ "keys": ["sources"] }] }"#, #"{ "data-paths": [{ "files": "a.json" }] }"#,
+    #"{ "data-paths": { "files": "a.json", "keys": [] } }"#, #"{ "code-spans": "README.md" }"#,
+    #"{ "path-roots": "Sources" }"#,
+  ])
+  func pathKeysOfTheWrongShapeAreRefused(_ text: String) {
+    #expect(throws: Settings.Invalid.self) {
+      try Settings.decode(Data(text.utf8))
+    }
+  }
+
   @Test func anUnknownKeyIsRefused() {
     #expect(throws: Settings.Invalid(description: ".xcodelint.json: unknown key 'skips'")) {
       try Settings.decode(Data(#"{ "skip": [], "skips": [] }"#.utf8))
