@@ -123,7 +123,7 @@ As a [pre-commit](https://pre-commit.com) hook:
 
 ```yaml
 - repo: https://github.com/Get-Sybers/XCodeLint
-  rev: v0.3.0
+  rev: v0.4.0
   hooks:
     - id: xcodelint
       args: [--settings, Configuration/xcodelint.json]
