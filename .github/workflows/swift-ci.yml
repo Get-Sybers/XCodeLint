@@ -1,7 +1,7 @@
 name: Swift CI
 
-# Nothing here compiles. The build, the tests and the platform builds are the full gate,
-# which runs in release.yml, by hand and at a release. docs/Conformance.md describes the split.
+# The structural lint builds XCodeLint and runs it on this repository, on macOS, since it imports CryptoKit.
+# The tests and the platform builds are the full gate, which runs in release.yml, by hand and at a release.
 
 on:
   pull_request:
@@ -20,8 +20,8 @@ concurrency:
 jobs:
   lint:
     name: Structural lint
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    runs-on: macos-26
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
 
       - name: Structural lint
-        run: sh scripts/structure-lint.sh
+        run: swift run XCodeLint .
 
   changelog:
     name: Changelog updated
