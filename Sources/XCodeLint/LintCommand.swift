@@ -38,9 +38,9 @@ enum LintCommand {
     }
     do {
       let settings = try Settings.load(root: root, file: settingsFile)
-      let paths = RepositoryFiles.select(try GitFiles.paths(in: root, environment: environment), skip: settings.skip)
-      let files = try RepositoryFiles.load(root: root, paths: paths)
-      var findings = Rules.check(files, settings)
+      let listed = try GitFiles.paths(in: root, environment: environment)
+      let files = try RepositoryFiles.load(root: root, paths: RepositoryFiles.select(listed, skip: settings.skip))
+      var findings = Rules.check(files, settings, repository: RepositoryPaths.scan(root: root, paths: listed))
       var notes: [String] = []
       if files.contains(where: { ProjectCheck.isProjectFile($0.path) }) {
         let xcode = settings.xcodebuild ? Xcodebuild.find(root: root, environment: environment) : nil

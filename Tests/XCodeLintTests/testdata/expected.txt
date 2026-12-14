@@ -37,4 +37,7 @@ lib/Getter.swift:1: get-prefixed function; name the verb of the work
 lib/broken.plist: not a well-formed property list
 Sources/Pair/Pair.swift:5: a second top-level type; one type a file
 Sources/Pair/Parts.swift:1: a file of extensions is named Type+Concern.swift
-XCodeLint: 39 failure(s)
+guide/links.md:3: links to missing.md, which is not there
+guide/links.md:10: names the path Sources/Gone/Gone.swift, which is not there
+lib/paths.json:2: sources names Gone.swift, which is not there
+XCodeLint: 42 failure(s)

@@ -11,6 +11,10 @@ enum FileKind {
     }
   }
 
+  static func isMarkdown(_ path: String) -> Bool {
+    path.hasSuffix(".md") || path.hasSuffix(".markdown")
+  }
+
   static func isCode(_ path: String) -> Bool {
     if codeSuffixes.contains(where: path.hasSuffix) {
       return true
